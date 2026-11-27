@@ -3,7 +3,7 @@ CXXDEBUG = -g -Wall
 CXXSTD=-std=c++17
 CXXFLAGS= -Wno-deprecated-register -O0 $(CXXSTD) $(CXXDEBUG)
 
-EXE=comp
+EXE=compiler 
 
 CPPOBJ = Grammar ParserLL main Production Symbol
 FILES=$(addsuffix .cpp, $(CPPOBJ))
@@ -51,3 +51,25 @@ dist:
 	zip $(DIST_NAME).zip $(DIST_NAME)/*
 	rm -rf $(DIST_NAME)
 	@echo "Submission is ready"
+
+#comandos para compilar y ejecutar los tests
+TESTDIR = test
+
+.PHONY: test test_valid test_invalid
+
+# Corre todos los archivos de prueba
+test: test_valid test_invalid
+
+# Deben terminar con "Cadena aceptada"
+test_valid: all
+	@for f in $(TESTDIR)/prueba_valida*; do \
+		echo "== $$f"; \
+		./$(EXE) $$f; \
+	done
+
+# Deben terminar con un ERROR DE SINTAXIS
+test_invalid: all
+	@for f in $(TESTDIR)/prueba_invalida*; do \
+		echo "== $$f"; \
+		./$(EXE) $$f; \
+	done

@@ -1,0 +1,5 @@
+int a, b;
+float c;
+
+a = 1;
+if (a) a = 2; b = 3; else c = a + b * 2;

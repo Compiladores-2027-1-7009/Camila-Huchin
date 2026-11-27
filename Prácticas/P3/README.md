@@ -66,24 +66,48 @@ Para la gramática G = ( N, Σ, P, S), descrita por las siguientes producciones:
 
 1. Determinar en un archivo Readme, en formato Markdown (.md) o LaTeX (.tex) - con su respectivo PDF, para este último - , los conjuntos _N_, _Σ_ y el símbolo inicial _S_.  (0.5 pts.) <br>
 
+    > _N_ = {programa, declaraciones, declaracion, tipo, lista_var, sentencias, sentencia, expresion}
+    > _Σ_ = {**;**, **int**, **float**, **,**, _**identificador**_, **=**, **if**, **(**, **)**, **else**, **while**, **+**, **-**, __\*__, **/**, _**numero**_}
+    > _S_ = programa
+
+
     a. Mostrar en el archivo el proceso de eliminación de ambigüedad o justificar, en caso de no ser necesario. (0.25 pts.) <br>
 
     Como es la misma gramática que la de la práctica 2, simplemente copiamos los conjuntos resultantes del punto 2, la cual quitaba ambigüedades a la regla de producción _expresion_.<br>
-    //Tomado de la práctica 2, punto 2.<br> 
+
+    Existe ambiguedad en la regla de producción _expresion_ ya que se puede producir la misma cadena de dos árboles de derivación distintos
+
+    Ejemplo:
+    **Cadena:** id + id * id
+
+    Derivacion 1 (partiendo de _expresion **+** expresion_)
+    expresion 
+    => expresion **+** expresion 
+    => _**identificador**_ **+** expresion 
+    => _**identificador**_ **+** expresion __\*__ expresion 
+    => _**identificador**_ **+** _**identificador**_ __\*__ expresion 
+    => _**identificador**_ **+** _**identificador**_ __\*__ _**identificador**_
+
+    Derivacion 2 (partiendo de _expresion __\*__ expresion_)
+    expresion 
+    => expresion __\*__ expresion 
+    => expresion **+** expresion __\*__ expresion 
+    => _**identificador**_ **+** expresion __\*__ expresion 
+    => _**identificador**_ **+** _**identificador**_ __\*__ expresion 
+    => _**identificador**_ **+** _**identificador**_ __\*__ _**identificador**_
 
     Eliminamos la ambiguedad en la regla de producción _expresion_:
 
-    precedencia de operadores:
-    */
-    +-
-    id num ()
+    Operadores de mayor a menor precedencia: id, numero y ( ); luego * y /; luego + y -
 
     nuevas producciones:
     >E → E **+** T | E **-** T | T 
     >T → T __\*__ F | T **\/** F | F
-    >F → _**identificador**_ | **_numero_** | **(** E **)**<br>
+    >F → _**identificador**_ | **_numero_** | **(** E **)**
 
-    Por otro lado, la regla de producción _sentencia_ también es ambigua, ya que no se puede determinar a qué _if_ pertenece un _else_.
+    De esta forma, la cadena id + id * id solo puede derivarse de una manera, eliminando la ambiguedad.
+
+    Por otro lado, la regla de producción _sentencia_ también es ambigua, porque no queda claro dónde termina el cuerpo de un `while` o de un `else`.
 
     El cuerpo de un `while` (y el de un `else`) es `sentencias`, y detrás de ese cuerpo pueden venir más sentencias. Esto hace que no se sepa dónde termina el cuerpo.
  
@@ -113,6 +137,7 @@ Para la gramática G = ( N, Σ, P, S), descrita por las siguientes producciones:
     
     - `asignacion`: sentencia simple, que se puede seguir de más sentencias.
     - `sentencia_final`: `if`/`while`, que solo puede aparecer como la última sentencia de su lista.
+
     Así, el cuerpo de un `while` o `else` siempre abarca todas las sentencias que le siguen en su lista, y la segunda derivación es la única posible. Se conservan los cuerpos con varias sentencias. Por ejemplo, `if (a) a = 1; a = 2; else a = 3;` sigue siendo válido: el cuerpo del `if` es `asignacion asignacion` y el del `else` es `asignacion`.
     
     > sentencias → asignacion sentencias | asignacion | sentencia_final <br>
@@ -152,7 +177,7 @@ Para la gramática G = ( N, Σ, P, S), descrita por las siguientes producciones:
     
     > declaraciones → declaraciones declaracion | declaracion 
     > lista_var → lista_var **,** _**identificador**_ | _**identificador**_ 
-    > E → E **+** T | E **-** T | T <
+    > E → E **+** T | E **-** T | T 
     > T → T __\*__ F | T **/** F | F
     
     
@@ -171,7 +196,7 @@ Para la gramática G = ( N, Σ, P, S), descrita por las siguientes producciones:
     ---
     c. Mostrar en el archivo el proceso de factorización izquierda o justificar, en caso de no ser necesario. (0.25 pts.) <br>
 
-    Ahora si existe factorización, en la regla de producción _sentencia_:
+    Ahora si existe factorización, en la regla de _sentencia_:
 
     Las alternativas de `sentencias` comparten el prefijo `asignacion`:
  
@@ -280,8 +305,7 @@ FOLLOW(declaraciones') = FOLLOW(declaraciones) = {_**identificador**_, **if**, *
 por: _declaraciones → declaracion declaraciones'_ <br>
 
 FOLLOW(declaracion) = (FIRST(declaraciones') − {ε}) ∪ FOLLOW(declaraciones) ∪ FOLLOW(declaraciones') = {**int**, **float**, _**identificador**_, **if**, **while**} 
-por: _declaraciones → declaracion declaraciones'_  _
-declaraciones' → declaracion declaraciones'_
+por: _declaraciones → declaracion declaraciones'_ y _declaraciones' → declaracion declaraciones'_
  
 FOLLOW(tipo) = FIRST(lista_var) = {_**identificador**_} 
 por: _declaracion → tipo lista_var **;**_ <br>
@@ -290,7 +314,7 @@ FOLLOW(lista_var) = FIRST(**;**) = {**;**}
 por: _declaracion → tipo lista_var **;**_ <br>
  
 FOLLOW(lista_var') = FOLLOW(lista_var) = {**;**} 
-por: _lista_var → \*\*identificador\*\* lista_var'_ y _lista_var' → **,** identificador lista_var'_ (`lista_var'` queda al final) <br>
+por: _lista_var → identificador lista_var'_ y _lista_var' → **,** identificador lista_var'_ (`lista_var'` queda al final) <br>
  
 FOLLOW(sentencias) = FOLLOW(programa) ∪ FIRST(**else**) ∪ FOLLOW(sentencias') ∪ FOLLOW(sentencia_final) = {\$, **else**} 
 - \$ viene de FOLLOW(programa), por: _programa → declaraciones sentencias_ 
@@ -349,36 +373,46 @@ por: _T → F T'_ y _T' → __\*__ F T' | **/** F T'_ <br>
 4. Mostrar en el archivo la construcción de la tabla de análisis sintáctico predictivo para _G'_. (1 pt.)
 
 Numeremos las producciones de _P'_ de la siguiente manera:
-    1. programa → declaraciones sentencias <br>
-    2. declaraciones → declaracion declaraciones' <br>
-    3. declaraciones' → declaracion declaraciones' <br>
-    4. declaraciones' → ε <br>
-    5. declaracion → tipo lista_var **;** <br>
-    6. tipo → **int** <br>
-    7. tipo → **float** <br>
-    8. lista_var → _**identificador**_ lista_var' <br>
-    9. lista_var' → **,** _**identificador**_ lista_var' <br>
-    10. lista_var' → ε <br> 
-    11. sentencias → asignacion sentencias' <br>
-    12. sentencias → sentencia_final <br>
-    13. sentencias' → sentencias <br>
-    14. sentencias' → ε <br>
-    15. asignacion → _**identificador**_ **=** E **;** <br>
-    16. sentencia_final → **if** **(** E **)** sentencias **else** sentencias <br>
-    17. sentencia_final → **while** **(** E **)** sentencias <br>
-    18. E → T E' <br>   
-    19. E' → **+** T E' <br>
-    20. E' → **-** T E' <br>
-    21. E' → ε <br>
-    22. T → F T' <br>
-    23. T' → **\*** F T' <br>
-    24. T' → **/** F T' <br>
-    25. T' → ε <br>
-    26. F → _**identificador**_ <br>
-    27. F → _**numero**_ <br>
-    28. F → **(** E **)** <br>
+
+1. programa → declaraciones sentencias <br>
+2. declaraciones → declaracion declaraciones' <br>
+3. declaraciones' → declaracion declaraciones' <br>
+4. declaraciones' → ε <br>
+5. declaracion → tipo lista_var **;** <br>
+6. tipo → **int** <br>
+7. tipo → **float** <br>
+8. lista_var → _**identificador**_ lista_var' <br>
+9. lista_var' → **,** _**identificador**_ lista_var' <br>
+10. lista_var' → ε <br> 
+11. sentencias → asignacion sentencias' <br>
+12. sentencias → sentencia_final <br>
+13. sentencias' → sentencias <br>
+14. sentencias' → ε <br>
+15. asignacion → _**identificador**_ **=** E **;** <br>
+16. sentencia_final → **if** **(** E **)** sentencias **else** sentencias <br>
+17. sentencia_final → **while** **(** E **)** sentencias <br>
+18. E → T E' <br>   
+19. E' → **+** T E' <br>
+20. E' → **-** T E' <br>
+21. E' → ε <br>
+22. T → F T' <br>
+23. T' → __\*__ F T' <br>
+24. T' → **/** F T' <br>
+25. T' → ε <br>
+26. F → _**identificador**_ <br>
+27. F → _**numero**_ <br>
+28. F → **(** E **)** <br>
 
 construimos la tabla de análisis sintáctico predictivo para _G'_:
+
+La tabla M tiene una fila por cada no terminal de _N'_ y una columna por cada terminal de _Σ_ más el fin de cadena \$. Se construye aplicando el siguiente algoritmo a cada producción **A → α** de _P'_:
+ 
+1. Para cada terminal **a** en FIRST(α), se asigna `M[A, a] = A → α`.
+2. Si **ε ∈ FIRST(α)**, para cada terminal **b** en FOLLOW(A) (incluido \$), se asigna `M[A, b] = A → α`.
+3. Las celdas que no reciben ninguna producción quedan vacías y representan un error sintáctico.
+Si ninguna celda recibe más de una producción, la gramática es LL(1).
+
+Se usan los conjuntos FIRST y FOLLOW calculados en los puntos 2 y 3. En las producciones que no derivan ε solo se usa FIRST(α). En las que derivan ε (4, 10, 14, 21 y 25) se usa FOLLOW(A).
 
 |N\Σ | **;** | **int** | **float** | **,** | _**identificador**_ | **=** | **if** | **(** | **)** | **else** | **while** | **+** | **-** | __\*__ | **/** | _**numero**_ | \$
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | ---
@@ -399,16 +433,48 @@ construimos la tabla de análisis sintáctico predictivo para _G'_:
 |T'             |25 |   |   |   |   |   |   |   |25 |   |   |25 |25 |23 |24 |   |  |
 |F              |   |   |   |   |26 |   |   |28 |   |   |   |   |   |   |   |27 |  |
 
+Ninguna celda recibió más de una producción, por lo que no hay conflictos y _G'_ es LL(1). Las celdas vacías se interpretan como error sintáctico.
+
 5. Sustituir el contenido del Analizador Léxico (lexer.ll) con el implementado en la segunda práctica. (0.5 pts.)
+
 6. Definir en un comentario de _Symbols.hpp_ la gramática _G'_. (0.05 pts.)
 7. Definir _Σ_ en un _**enum**_ de _Symbols.hpp_. (0.10 pts.)
 8. Definir _N'_ en un _**enum**_ de _Symbols.hpp_. (0.10 pts.)
+
 9. Cargar _N' ∪ Σ_ en _ParserLL.cpp_. (0.25 pts.) 
 10. Cargar _P'_ en _ParserLL.cpp_. (0.25 pts.)
 11. Cargar la tabla de análisis sintáctico predictivo en _ParserLL.cpp_. (0.25 pts.)
+
 12. Implementar el algoritmo de análisis sintáctico de descenso predictivo en _ParserLL.cpp_ de modo que el programa acepte el archivo _prueba_. (4 pts.)
 ---
 #### Extras
 
 13. Documentar el código. (0.25pts)
 14. Proponer 4 archivos de prueba nuevos, 2 válidos y 2 inválidos. (0.25pts)
+
+Los archivos de prueba están en la carpeta `src/test/`:
+
+| Archivo | Tipo | Qué prueba | Resultado esperado |
+|---|---|---|---|
+| `prueba_valida1` | válido | `if` con varias sentencias en el cuerpo y una expresión con precedencia de operadores | `Cadena aceptada` |
+| `prueba_valida2` | válido | paréntesis, `-` y `/`, y un `while` con un `if` anidado de cuerpo múltiple | `Cadena aceptada` |
+| `prueba_invalida1` | inválido | `int a a = 1;` (falta `,` o `;` en la declaración) | `ERROR DE SINTAXIS: token inesperado 'identificador'` |
+| `prueba_invalida2` | inválido | `if` sin `else` | `ERROR DE SINTAXIS: se esperaba 'else' y se encontró 'fin de archivo'` |
+
+Para probarlos, desde la carpeta `src/`:
+
+```bash
+$ make
+$ ./compiler test/prueba_valida1
+$ ./compiler test/prueba_valida2
+$ ./compiler test/prueba_invalida1
+$ ./compiler test/prueba_invalida2
+```
+
+O ejecutarlos todos a la vez con el Makefile:
+
+```bash
+$ make test          # los cuatro archivos
+$ make test_valid    # solo los válidos
+$ make test_invalid  # solo los inválidos
+```
